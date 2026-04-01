@@ -1,0 +1,152 @@
+<!-- templates/students/students.html -->
+<!-- templates/students/students.html -->
+{% extends 'Home/base.html' %}
+{% load static %}
+{% block body %}
+   
+<div class="page-wrapper">
+   <div class="content container-fluid">
+      <div class="page-header">
+         <div class="row align-items-center">
+            <div class="col">
+               <h3 class="page-title">Students</h3>
+               <ul class="breadcrumb">
+                  <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+                  <li class="breadcrumb-item active">Students</li>
+               </ul>
+            </div>
+            <div class="col-auto text-right float-right ml-auto">
+               <a href="#" class="btn btn-outline-primary mr-2"><i class="fas fa-download"></i> Download</a>
+               <a href="{% url 'add_student' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Student</a>
+            </div>
+         </div>
+      </div>
+      
+      <!-- Affichage des messages -->
+      {% if messages %}
+         {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+               {{ message }}
+               <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+               </button>
+            </div>
+         {% endfor %}
+      {% endif %}
+      
+      <div class="row">
+         <div class="col-sm-12">
+            <div class="card card-table">
+               <div class="card-body">
+                  <div class="table-responsive">
+                     <table class="table table-hover table-center mb-0 datatable">
+                        <thead>
+                            <tr>
+                              <th>ID</th>
+                              <th>Name</th>
+                              <th>Class</th>
+                              <th>DOB</th>
+                              <th>Parent Name</th>
+                              <th>Mobile Number</th>
+                              <th>Address</th>
+                              <th class="text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                           {% for student in students %}
+                           <tr>
+                              <td>{{ student.student_id }}</td>
+                              <td>
+                                 <h2 class="table-avatar">
+                                    {% if student.student_image %}
+                                       <a href="{% url 'view_student' student.id %}" class="avatar avatar-sm mr-2">
+                                          <img class="avatar-img rounded-circle" src="{{ student.student_image.url }}" alt="User Image">
+                                       </a>
+                                    {% else %}
+                                       <a href="{% url 'view_student' student.id %}" class="avatar avatar-sm mr-2">
+                                          <img class="avatar-img rounded-circle" src="{% static 'assets/img/default-avatar.png' %}" alt="Default Image">
+                                       </a>
+                                    {% endif %}
+                                    <a href="{% url 'view_student' student.id %}">{{ student.first_name }} {{ student.last_name }}</a>
+                                 </h2>
+                              </td>
+                              <td>{{ student.student_class }}</td>
+                              <td>{{ student.date_of_birth|date:"d M Y" }}</td>
+                              <td>
+                                 {% if student.parent.father_name and student.parent.mother_name %}
+                                    {{ student.parent.father_name }} / {{ student.parent.mother_name }}
+                                 {% elif student.parent.father_name %}
+                                    {{ student.parent.father_name }}
+                                 {% elif student.parent.mother_name %}
+                                    {{ student.parent.mother_name }}
+                                 {% else %}
+                                    -
+                                 {% endif %}
+                              </td>
+                              <td>{{ student.mobile_number }}</td>
+                              <td>{{ student.parent.present_address|truncatechars:30 }}</td>
+                              <td class="text-right">
+                                 <div class="actions">
+                                    <a href="{% url 'edit_student' student.id %}" class="btn btn-sm bg-success-light mr-2">
+                                       <i class="fas fa-pen"></i> Edit
+                                    </a>
+                                    <button type="button" class="btn btn-sm bg-danger-light" data-toggle="modal" data-target="#deleteModal{{ student.id }}">
+                                       <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                 </div>
+                                 
+                                 <!-- Modal de confirmation de suppression -->
+                                 <div class="modal fade" id="deleteModal{{ student.id }}" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel{{ student.id }}" aria-hidden="true">
+                                    <div class="modal-dialog" role="document">
+                                       <div class="modal-content">
+                                          <div class="modal-header">
+                                             <h5 class="modal-title" id="deleteModalLabel{{ student.id }}">Confirm Delete</h5>
+                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                             </button>
+                                          </div>
+                                          <div class="modal-body">
+                                             Are you sure you want to delete <strong>{{ student.first_name }} {{ student.last_name }}</strong>?
+                                          </div>
+                                          <div class="modal-footer">
+                                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                             <form action="{% url 'delete_student' student.id %}" method="POST" style="display:inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-danger">Delete</button>
+                                             </form>
+                                          </div>
+                                       </div>
+                                    </div>
+                                 </div>
+                              </td>
+                           </tr>
+                           {% empty %}
+                           <tr>
+                              <td colspan="8" class="text-center">
+                                 <div class="alert alert-info mb-0">
+                                    No students found. <a href="{% url 'add_student' %}" class="alert-link">Click here to add a new student</a>.
+                                 </div>
+                              </td>
+                           </tr>
+                           {% endfor %}
+                        </tbody>
+                     </table>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+   <footer>
+      <p>Copyright © 2020 Dreamguys.</p>
+   </footer>
+</div>
+
+<script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+<script src="{% static 'assets/js/popper.min.js' %}"></script>
+<script src="{% static 'assets/plugins/bootstrap/js/bootstrap.min.js' %}"></script>
+<script src="{% static 'assets/plugins/slimscroll/jquery.slimscroll.min.js' %}"></script>
+<script src="{% static 'assets/plugins/datatables/datatables.min.js' %}"></script>
+<script src="{% static 'assets/js/script.js' %}"></script>
+
+{% endblock %}
